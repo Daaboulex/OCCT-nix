@@ -198,14 +198,14 @@ let
   # Per-branch source metadata (version, URL, hash)
   sources = {
     Stable = {
-      version = "17.2.4";
+      version = "17.2.5";
       url = "https://www.ocbase.com/download-bin/edition:Personal/os:Linux/branch:Stable";
-      hash = "sha256-ErjHHW96uQxQMKvQpu4381F4rCfKsWbwHVB/M0uXXTw=";
+      hash = "sha256-BNXMlEwoRrddLxvvyDVPBaCWyCIvhoNfhDHnUAl3PZ0=";
     };
     Testing = {
-      version = "17.2.4";
+      version = "17.2.5";
       url = "https://www.ocbase.com/download-bin/edition:Personal/os:Linux/branch:Testing";
-      hash = "sha256-ErjHHW96uQxQMKvQpu4381F4rCfKsWbwHVB/M0uXXTw=";
+      hash = "sha256-BNXMlEwoRrddLxvvyDVPBaCWyCIvhoNfhDHnUAl3PZ0=";
     };
   };
 
