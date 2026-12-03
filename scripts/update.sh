@@ -179,7 +179,8 @@ git-ls-remote)
 
 custom)
   # OCCT (ocbase.com): the binaries carry no readable version metadata (v17+)
-  # and both branch URLs re-serve files in place. The download page's
+  # and the unversioned branch URLs re-serve files in place (package.nix
+  # fetches the versioned URL, so only version + hash are rewritten). The download page's
   # __NEXT_DATA__ JSON is the source of truth: versionStr + SHA-256 checksum
   # per edition/OS/branch. When no Testing release exists (testing == null)
   # the branch:Testing URL serves the Stable binary, so the Testing block

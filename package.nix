@@ -195,17 +195,15 @@ let
     '';
   };
 
-  # Per-branch source metadata (version, URL, hash)
+  # Per-branch source metadata (version, hash); the URL is built from them below
   sources = {
     Stable = {
-      version = "17.2.5";
-      url = "https://www.ocbase.com/download-bin/edition:Personal/os:Linux/branch:Stable";
-      hash = "sha256-BNXMlEwoRrddLxvvyDVPBaCWyCIvhoNfhDHnUAl3PZ0=";
+      version = "17.2.6";
+      hash = "sha256-vC1fDV0HmxcHqR2SkicM4iKm2mfl22urYHJ+cPB+jz0=";
     };
     Testing = {
-      version = "17.2.5";
-      url = "https://www.ocbase.com/download-bin/edition:Personal/os:Linux/branch:Testing";
-      hash = "sha256-BNXMlEwoRrddLxvvyDVPBaCWyCIvhoNfhDHnUAl3PZ0=";
+      version = "17.2.6";
+      hash = "sha256-vC1fDV0HmxcHqR2SkicM4iKm2mfl22urYHJ+cPB+jz0=";
     };
   };
 
@@ -264,8 +262,11 @@ stdenv.mkDerivation rec {
   pname = "occt${lib.optionalString (branch == "Testing") "-testing"}";
   inherit (source) version;
 
+  # The unversioned branch URL serves whatever is current, which breaks the
+  # pinned hash on every upstream release; the version segment pins the file.
   src = fetchurl {
-    inherit (source) url hash;
+    url = "https://www.ocbase.com/download-bin/edition:Personal/os:Linux/branch:${branch}/version:${source.version}";
+    inherit (source) hash;
   };
 
   icon = fetchurl {
