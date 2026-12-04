@@ -51,6 +51,24 @@
             package = self'.packages.occt-testing;
             binaryPath = "opt/occt/occt-bin";
           };
+          checks.source-url-names-its-version = pkgs.runCommand "source-url-names-its-version" { } ''
+            ${pkgs.lib.concatMapStringsSep "\n"
+              (package: ''
+                case ${pkgs.lib.escapeShellArg (builtins.head package.src.urls)} in
+                */version:${package.version}) ;;
+                *)
+                  echo "${package.pname} ${package.version} is fetched from ${builtins.head package.src.urls}, which names no version, so the file behind the pinned hash changes when upstream releases"
+                  exit 1
+                  ;;
+                esac
+              '')
+              [
+                self'.packages.occt
+                self'.packages.occt-testing
+              ]
+            }
+            touch "$out"
+          '';
 
           apps.occt = {
             type = "app";

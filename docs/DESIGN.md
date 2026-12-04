@@ -20,8 +20,16 @@ glibc's loader unless it is already set.
 
 The package supports both OCCT upstream release channels. The default is
 Stable. Passing `branch = "Testing"` to `package.nix` tracks the beta/testing
-releases. Each channel has its own block in `sources`, with a version, a URL
-and a hash. Any other value for `branch` fails the evaluation.
+releases. Each channel has its own block in `sources`, with a version and a
+hash. Any other value for `branch` fails the evaluation.
+
+The download URL is built from the channel and that version. The URL that
+names only the channel serves whichever release is current, so a hash pinned
+against it stops matching the day OCBase publishes the next release, on main
+until the updater runs and for good in any lock that pins an older commit.
+The URL that also names the version keeps serving that release's file. The
+updater still verifies the file the channel serves and writes only the version
+and the hash.
 
 [flake.nix](../flake.nix) exposes the two as `occt` and `occt-testing`, each as
 a package, an app and an overlay attribute.

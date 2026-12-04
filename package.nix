@@ -195,16 +195,14 @@ let
     '';
   };
 
-  # Per-branch source metadata (version, URL, hash)
+  # Per-branch source metadata (version, hash)
   sources = {
     Stable = {
       version = "17.2.6";
-      url = "https://www.ocbase.com/download-bin/edition:Personal/os:Linux/branch:Stable";
       hash = "sha256-vC1fDV0HmxcHqR2SkicM4iKm2mfl22urYHJ+cPB+jz0=";
     };
     Testing = {
       version = "17.2.6";
-      url = "https://www.ocbase.com/download-bin/edition:Personal/os:Linux/branch:Testing";
       hash = "sha256-vC1fDV0HmxcHqR2SkicM4iKm2mfl22urYHJ+cPB+jz0=";
     };
   };
@@ -265,7 +263,8 @@ stdenv.mkDerivation rec {
   inherit (source) version;
 
   src = fetchurl {
-    inherit (source) url hash;
+    url = "https://www.ocbase.com/download-bin/edition:Personal/os:Linux/branch:${branch}/version:${source.version}";
+    inherit (source) hash;
   };
 
   icon = fetchurl {
