@@ -101,8 +101,9 @@ registered automatically when you use the NVIDIA driver module.
 
 ## Known limits
 
-- System Tuning only supports Intel Granite Rapids CPUs. AMD Zen 5 (Granite
-  Ridge) shows "NO SUPPORTED HARDWARE". This is upstream, not the packaging.
+- System Tuning supports only the Intel CPU generations upstream has added to
+  it. AMD Zen 5 (Granite Ridge) shows "NO SUPPORTED HARDWARE". This is
+  upstream, not the packaging.
 - On very new hardware a GPU can show as a raw PCI ID such as "0x1002", when
   `hwdata` cannot resolve the device name.
 
