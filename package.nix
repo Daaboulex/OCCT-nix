@@ -335,7 +335,10 @@ stdenv.mkDerivation rec {
     # Run OCCT in a private network namespace (loopback only) so any upload
     # attempt fails closed. Device access, sensors and the Wayland/X11 sockets
     # are filesystem, not network, so they are unaffected.
-    exec @unshare@ --net --map-root-user -- @shell@ -c '@ip@ link set lo up && exec "''$@"' occt-netns "''$OCCT_BIN" "''$@"
+    # why: only a user namespace lets a user make a network namespace, and it takes from root the rights that MSR readings and System Tuning need.
+    userns=(--map-root-user)
+    [ "''$(id -u)" -ne 0 ] || userns=()
+    exec @unshare@ --net "''${userns[@]}" -- @shell@ -c '@ip@ link set lo up && exec "''$@"' occt-netns "''$OCCT_BIN" "''$@"
     WRAPPER
 
         chmod +x $out/bin/occt

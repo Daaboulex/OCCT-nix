@@ -81,6 +81,11 @@ that OCCT's telemetry has no opt-out switch and local stress testing needs no
 network, so any upload attempt fails. Device access, sensors and the Wayland
 and X11 sockets go through the filesystem and are unaffected.
 
+A user may make a network namespace only inside a user namespace, and a process
+in one has no rights over the host, so MSRs and System Tuning stay out of reach.
+Root needs no user namespace. Started as root, OCCT keeps root's rights and
+still has no network.
+
 ## Runtime library path
 
 The wrapper sets `LD_LIBRARY_PATH` to the wrapped OpenSSL directory followed by

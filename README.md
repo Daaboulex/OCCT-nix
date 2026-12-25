@@ -74,8 +74,11 @@ OCCT's sensors need three kernel facilities that the host has to provide.
 
 The first loads `msr`, where CPU frequency and voltage come from. The second
 loads `i2c-dev` and grants the `i2c` group the bus. The third is for DIMM
-temperatures, which members of the `i2c` group can read. Reading MSRs still
-needs CAP_SYS_RAWIO, and System Tuning needs root.
+temperatures, which members of the `i2c` group can read.
+
+Reading MSRs also needs CAP_SYS_RAWIO, and System Tuning needs root. OCCT has
+neither when you start it as your own user, whatever the host provides. Start
+`occt` as root for both.
 
 ## GPU tests
 
