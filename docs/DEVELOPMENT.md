@@ -40,6 +40,11 @@ The checks in [flake.nix](../flake.nix) include that each installed binary is
 byte-identical to the upstream download. `binary-pristine` covers Stable and
 `binary-pristine-testing` covers Testing.
 
+`vm-window-sway` boots a virtual machine with a Sway desktop, starts `occt` as a
+user and waits for its window. Then it looks into OCCT's network namespace, which
+has to hold the loopback interface and no other. It needs KVM.
+`nix run .#vm.window-sway.driverInteractive` shows that machine in a window.
+
 ## Updates
 
 [update.yml](../.github/workflows/update.yml) runs daily at 06:00 UTC and on

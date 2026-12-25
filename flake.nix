@@ -41,6 +41,34 @@
           packages.occt-testing = pkgs.callPackage ./package.nix { branch = "Testing"; };
           packages.default = self'.packages.occt;
 
+          std.vm.window = {
+            inherit pkgs;
+            desktops = [ "sway" ];
+            nodes.machine = {
+              programs.nix-ld.enable = true;
+              environment.systemPackages = [ self'.packages.occt ];
+              virtualisation = {
+                cores = 2;
+                memorySize = 4096;
+              };
+            };
+            testScript = ''
+              with subtest("OCCT opens its window"):
+                  desktop.start("occt")
+                  desktop.wait_for_window("occt", timeout=300)
+                  print(desktop.windows())
+                  machine.screenshot("occt")
+
+              with subtest("it has the loopback interface and no other"):
+                  links = machine.succeed("nsenter --net=/proc/$(pgrep -x OCCTGUI)/ns/net ip -o link")
+                  assert [link.split(": ")[1] for link in links.splitlines()] == ["lo"], links
+
+              with subtest("it reaches the user's session bus"):
+                  clients = desktop.run("busctl --user --no-pager --no-legend list")
+                  assert "OCCTGUI" in clients, clients
+            '';
+          };
+
           checks.binary-pristine = inputs.std.lib.pristineBinaryCheck {
             inherit pkgs;
             package = self'.packages.occt;

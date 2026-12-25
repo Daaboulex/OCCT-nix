@@ -8,8 +8,9 @@ It is built for x86_64 Linux only, because upstream ships no aarch64 binary.
 Both of upstream's channels, Stable and Testing, are packaged.
 
 The checks build each package and confirm that it carries the unmodified
-upstream binary. They do not start OCCT, and the repository keeps no list of
-hardware it has been tried on.
+upstream binary. One boots a virtual machine, opens OCCT's window in it and looks
+that OCCT has no network. None runs a stress test, and the repository keeps no
+list of hardware it has been tried on.
 
 ## Install
 
