@@ -304,8 +304,7 @@ stdenv.mkDerivation rec {
     touch "''$OCCT_HOME/app_folder_in_home"
     touch "''$OCCT_HOME/disable_update"
 
-    # OCCT extracts native monitoring libs at runtime (OcctMonitoringLib).
-    # /tmp is noexec on NixOS → dlopen fails → SIGABRT.
+    # why: OCCT extracts native monitoring libraries at run time and loads them, which a /tmp that forbids running code refuses.
     export TMPDIR="''$OCCT_HOME/tmp"
     mkdir -p "''$TMPDIR"
 
