@@ -83,6 +83,8 @@ and X11 sockets go through the filesystem and are unaffected.
 
 A user may make a network namespace only inside a user namespace, and a process
 in one has no rights over the host, so MSRs and System Tuning stay out of reach.
+OCCT keeps the user's own id there, because the session bus refuses a client that
+says it is root.
 Root needs no user namespace. Started as root, OCCT keeps root's rights and
 still has no network.
 

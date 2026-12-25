@@ -336,7 +336,8 @@ stdenv.mkDerivation rec {
     # attempt fails closed. Device access, sensors and the Wayland/X11 sockets
     # are filesystem, not network, so they are unaffected.
     # why: only a user namespace lets a user make a network namespace, and it takes from root the rights that MSR readings and System Tuning need.
-    userns=(--map-root-user)
+    # why: the session bus refuses a client that calls itself root, and setting up lo needs the namespace's own rights.
+    userns=(--map-current-user --keep-caps)
     [ "''$(id -u)" -ne 0 ] || userns=()
     exec @unshare@ --net "''${userns[@]}" -- @shell@ -c '@ip@ link set lo up && exec "''$@"' occt-netns "''$OCCT_BIN" "''$@"
     WRAPPER
