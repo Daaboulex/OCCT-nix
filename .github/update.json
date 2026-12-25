@@ -1,9 +1,7 @@
 {
   "package": "occt",
   "upstream": {
-    "type": "custom",
-    "owner": "ocbase",
-    "repo": "occt"
+    "type": "custom"
   },
   "packageFile": "package.nix",
   "hashes": [
