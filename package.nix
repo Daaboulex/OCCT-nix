@@ -198,12 +198,12 @@ let
   # Per-branch source metadata (version, hash)
   sources = {
     Stable = {
-      version = "18.0.3";
-      hash = "sha256-kFO+C4Wm11TVJmu87PkWj3EfdFqONRGYKllLg+6+3Bo=";
+      version = "18.0.4";
+      hash = "sha256-q3NBJX3z08cSxukzaCNd7Alppp2aAoG0/oXI2Em7SCk=";
     };
     Testing = {
-      version = "18.0.3";
-      hash = "sha256-kFO+C4Wm11TVJmu87PkWj3EfdFqONRGYKllLg+6+3Bo=";
+      version = "18.0.4";
+      hash = "sha256-q3NBJX3z08cSxukzaCNd7Alppp2aAoG0/oXI2Em7SCk=";
     };
   };
 
