@@ -64,6 +64,12 @@
   i2c-tools,
   # Upstream branch selection: "Stable" (default) or "Testing"
   branch ? "Stable",
+  # OCCT starts these by name
+  alsa-utils,
+  coreutils,
+  libaio,
+  mpg123,
+  xsel,
 }:
 
 let
@@ -256,6 +262,8 @@ let
     vulkan-tools
     # Memory temperature (I2C/SMBus DIMM sensors)
     i2c-tools
+    # The disk test's own program
+    libaio
   ];
 in
 stdenv.mkDerivation rec {
@@ -319,8 +327,9 @@ stdenv.mkDerivation rec {
     export LD_PRELOAD="@out@/lib/occt-compat/libocct_compat.so''${LD_PRELOAD:+:''$LD_PRELOAD}"
     export PATH="@binpath@''${PATH:+:''$PATH}"
     export GDK_BACKEND="wayland,x11"
-    export OCL_ICD_VENDORS="/run/opengl-driver/etc/OpenCL/vendors/"
-    export HWDATA_PATH="@hwdata@/share/hwdata"
+    if [ -d /run/opengl-driver/etc/OpenCL/vendors ]; then
+      export OCL_ICD_VENDORS="/run/opengl-driver/etc/OpenCL/vendors/"
+    fi
     export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=0
     export DOTNET_BUNDLE_EXTRACT_BASE_DIR="''$OCCT_HOME/runtime"
 
@@ -339,13 +348,28 @@ stdenv.mkDerivation rec {
     # why: the session bus refuses a client that calls itself root, and setting up lo needs the namespace's own rights.
     userns=(--map-current-user --keep-caps)
     [ "''$(id -u)" -ne 0 ] || userns=()
-    exec @unshare@ --net "''${userns[@]}" -- @shell@ -c '@ip@ link set lo up && exec "''$@"' occt-netns "''$OCCT_BIN" "''$@"
+    # why: OCCT starts its sounds through /bin/bash and reads the PCI names from /usr/share alone, and NixOS has neither.
+    exec @unshare@ --net --mount "''${userns[@]}" -- @shell@ -c '
+      set -eu
+      @ip@ link set lo up
+      if [ ! -e /usr/share ]; then
+        env=''$(readlink -f /usr/bin/env)
+        @mount@ -t tmpfs tmpfs /usr
+        mkdir -p /usr/bin /usr/share
+        ln -s "''$env" /usr/bin/env
+        ln -s @shell@ /usr/bin/bash
+        ln -s @shell@ /usr/bin/sh
+        ln -s @hwdata@/share/hwdata /usr/share/hwdata
+        [ -L /bin ] || @mount@ --bind /usr/bin /bin
+      fi
+      exec "''$@"
+    ' occt-namespace "''$OCCT_BIN" "''$@"
     WRAPPER
 
         chmod +x $out/bin/occt
         substituteInPlace $out/bin/occt \
           --replace-fail "@out@" "$out" \
-          --replace-fail "@ldpath@" "${lib.makeLibraryPath runtimeLibs}" \
+          --replace-fail "@ldpath@" "${lib.makeLibraryPath runtimeLibs}:/run/opengl-driver/lib" \
           --replace-fail "@binpath@" "${
             lib.makeBinPath [
               pciutils
@@ -361,11 +385,16 @@ stdenv.mkDerivation rec {
               util-linux
               kmod
               i2c-tools
+              alsa-utils
+              coreutils
+              mpg123
+              xsel
             ]
           }" \
           --replace-fail "@hwdata@" "${hwdata}" \
           --replace-fail "@unshare@" "${util-linux}/bin/unshare" \
           --replace-fail "@ip@" "${iproute2}/bin/ip" \
+          --replace-fail "@mount@" "${util-linux}/bin/mount" \
           --replace-fail "@shell@" "${stdenv.shell}" \
           --replace-fail "@nixLd@" "${stdenv.cc.libc}/lib/ld-linux-x86-64.so.2"
 

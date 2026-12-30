@@ -63,6 +63,19 @@
                   links = machine.succeed("nsenter --net=/proc/$(pgrep -x OCCTGUI)/ns/net ip -o link")
                   assert [link.split(": ")[1] for link in links.splitlines()] == ["lo"], links
 
+              with subtest("what it opens and starts by name is there"):
+                  missing = machine.succeed(
+                      "pid=$(pgrep -x OCCTGUI); "
+                      "eval \"$(tr '\\0' '\\n' < /proc/$pid/environ | grep -E '^(PATH|LD_LIBRARY_PATH)=' | sed 's/^/was_/')\"; "
+                      "for command in aplay mpg123 xsel lspci; do "
+                      "PATH=$was_PATH command -v $command >/dev/null || echo $command; done; "
+                      "found=; for folder in ''${was_LD_LIBRARY_PATH//:/ }; do "
+                      "[ ! -e $folder/libaio.so.1 ] || found=1; done; [ -n \"$found\" ] || echo libaio.so.1; "
+                      "nsenter --mount=/proc/$pid/ns/mnt /bin/bash -c "
+                      "'[ -s /usr/share/hwdata/pci.ids ] && /usr/bin/env true' || echo pci.ids"
+                  )
+                  assert missing == "", missing
+
               with subtest("it reaches the user's session bus"):
                   clients = desktop.run("busctl --user --no-pager --no-legend list")
                   assert "OCCTGUI" in clients, clients

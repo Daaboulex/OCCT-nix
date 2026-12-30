@@ -96,10 +96,11 @@ the hardware-facing ones are for:
 
 | Purpose | What the package brings |
 |---|---|
-| GPU detection | `libdrm` (including `libdrm_amdgpu.so.1`), `libpciaccess`, `libdisplay-info`, and `hwdata` (PCI ID database via `HWDATA_PATH`) for proper GPU name resolution, VRAM reporting, and display info |
+| GPU detection | `libdrm` (including `libdrm_amdgpu.so.1`), `libpciaccess`, `libdisplay-info`, and `hwdata` for the names of cards and boards. `/run/opengl-driver/lib` comes last on the path: the NVIDIA driver's `libnvidia-ml.so.1` is there, which NVIDIA's temperature, power and clocks are read with |
 | CPU topology | `hwloc` (`libhwloc.so`) for core counts, instruction sets, and hyperthreading detection |
 | Storage detection | `systemdLibs` (`libudev.so`) for block device enumeration (size, rotational flag), and `smartmontools` for SMART data |
-| OpenCL | `ocl-icd` (the OpenCL ICD loader) with `OCL_ICD_VENDORS` pointing to `/run/opengl-driver/etc/OpenCL/vendors/` for NixOS ICD discovery. It requires a registered OpenCL implementation at the system level |
+| OpenCL | `ocl-icd` (the OpenCL ICD loader) with `OCL_ICD_VENDORS` pointing to `/run/opengl-driver/etc/OpenCL/vendors/` where that folder exists, as on NixOS, and to the system's own list elsewhere. It requires a registered OpenCL implementation at the system level |
+| Disk test | `libaio`, which the test's own program is linked to |
 | Memory temperature monitoring | `i2c-tools`, included in both `LD_LIBRARY_PATH` and `PATH` |
 | Wayland and X11 | `GDK_BACKEND=wayland,x11`, with the `wayland` client libraries included |
 
@@ -108,6 +109,13 @@ the hardware-facing ones are for:
 The wrapper puts these hardware discovery tools on `PATH`: `pciutils`,
 `dmidecode`, `smartmontools`, `usbutils`, `zfs`, `lm_sensors`, `nvme-cli`,
 `iproute2`, `libva-utils`, `vulkan-tools`, `util-linux`, `kmod`, `i2c-tools`.
+`aplay` and `mpg123` play its alarm and its end sound, and `xsel` copies to the
+clipboard.
+
+OCCT starts its sounds through `/bin/bash` and reads the names of PCI cards
+from `/usr/share/hwdata`, both by fixed path. NixOS has neither, so the wrapper
+puts them into OCCT's own view of the file system, which nothing else sees.
+A system that has a `/usr/share` is left as it is.
 
 ## Kernel modules stay with the host
 
