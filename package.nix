@@ -190,7 +190,7 @@ let
       }
       EOF
 
-            $CC -shared -fPIC -o libocct_compat.so compat_shim.c \
+            $CC -shared -fPIC -DOPENSSL_SUPPRESS_DEPRECATED -o libocct_compat.so compat_shim.c \
               $(pkg-config --cflags openssl icu-uc) \
               $(pkg-config --libs openssl icu-uc) -ldl
     '';
